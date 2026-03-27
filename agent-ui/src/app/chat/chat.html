@@ -1,28 +1,103 @@
-<div class="p-3">
-  <div class="card-body">
-    <label class="form-label">
-      Posez votre question :
-    </label>
-    <input
-      [(ngModel)]="question"
+<div class="chat-page">
+  <div class="chat-card shadow-lg">
+    <header class="chat-card__header">
+      <div>
+        <p class="kicker">Assistant ILCS</p>
+        <h1>Posez vos questions au PDF</h1>
+        <p class="subhead">Téléversez un document et l'IA s'appuie sur son contenu.</p>
+      </div>
+    </header>
 
-      class="form-control w-75 d-inline m-2" type="text">
-      <button
-      (click)="askAgent()"
-      class="btn btn-outline-primary m-2 d-inline">
-      Envoyer
-    </button>
-    @if(progress){
-    <div class="spinner-border text-primary" role="status">
-      <span class="visually-hidden">Loading...</span>
-    </div>
-    }
-  </div>
+    <section class="chat-card__section chat-card__section--upload">
+      <label class="form-label mb-2">Téléversez un PDF (max 10 Mo)</label>
+      <div class="upload-controls">
+        <input
+          type="file"
+          accept="application/pdf"
+          (change)="onPdfSelected($event)"
+          class="form-control upload-input"
+        >
+        <div class="upload-buttons">
+          <button
+            (click)="uploadPdf()"
+            class="btn btn-success"
+            [disabled]="uploadProgress">
+            Charger PDF
+          </button>
+          <button
+            (click)="removePdf()"
+            class="btn btn-outline-danger"
+            [disabled]="deleteProgress || uploadProgress">
+            Supprimer PDF
+          </button>
+        </div>
+      </div>
+      <div class="status-line">
+        @if(uploadProgress){
+          <span class="status-pill status-pill--loading">Chargement en cours…</span>
+        }
+        @if(deleteProgress){
+          <span class="status-pill status-pill--warning">Suppression en cours…</span>
+        }
+        @if(uploadMessage){
+          <span class="status-pill status-pill--info">{{ uploadMessage }}</span>
+        }
+      </div>
+    </section>
 
-  <div class="card-body m-2">
-    @if(reponse){
-      <markdown [data]="reponse"></markdown>
+    <section class="chat-card__section chat-card__section--question">
+      <label class="form-label">Posez votre question :</label>
+      <div class="question-row">
+        <input
+          [(ngModel)]="question"
+          class="form-control question-input"
+          type="text"
+          placeholder="Par exemple : Que contient le PDF sur la procédure d'inscription ?">
+        <button
+          (click)="askAgent()"
+          class="btn btn-primary"
+          [disabled]="progress">
+          Envoyer
+        </button>
+      </div>
+      <div class="voice-row">
+        <button
+          (click)="startListening()"
+          class="btn btn-outline-secondary"
+          [disabled]="isListening">
+          Parler
+        </button>
+        <button
+          (click)="stopListening()"
+          class="btn btn-outline-secondary"
+          [disabled]="!isListening">
+          Stop micro
+        </button>
+        <button
+          (click)="stopSpeaking()"
+          class="btn btn-outline-dark">
+          Stop voix
+        </button>
+      </div>
+    </section>
 
+    <section class="chat-card__section chat-card__section--messages">
+      @if(progress){
+        <div class="spinner-row">
+          <div class="spinner-border text-light" role="status">
+            <span class="visually-hidden">Loading...</span>
+          </div>
+          <span>Préparation de la réponse…</span>
+        </div>
       }
+      <div class="chat-card__messages">
+        @if(reponse){
+          <markdown [data]="reponse"></markdown>
+        }
+        @if(!reponse && !progress){
+          <p class="placeholder">Une fois le PDF chargé, la réponse du PDF apparaîtra ici.</p>
+        }
+      </div>
+    </section>
   </div>
 </div>
